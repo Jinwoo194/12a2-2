@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12A2 Galaxy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:black;overflow:hidden;color:white}
+
+/* BACKGROUND */
+canvas{position:fixed;inset:0;z-index:-1}
+
+/* HERO */
+.hero{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+}
+.hero h1{
+font-size:50px;
+background:linear-gradient(90deg,#ff4da6,#66ccff);
+-webkit-background-clip:text;
+color:transparent;
+margin-bottom:30px;
+}
+.btn{
+padding:12px 30px;
+border:none;
+border-radius:40px;
+background:#ff4da6;
+color:white;
+cursor:pointer;
+}
+.btn:hover{opacity:.8}
+
+/* FLOAT IMAGE */
+.float-img{
+position:fixed;
+width:120px;
+height:180px;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 0 20px #ff4da6;
+animation:rise 8s linear forwards;
+}
+.float-img img{width:100%;height:100%;object-fit:cover}
+@keyframes rise{
+0%{transform:translateY(100vh);opacity:0}
+20%{opacity:1}
+100%{transform:translateY(-30vh);opacity:0}
+}
+
+/* WISH */
+.wish{
+position:fixed;
+color:#ff85a2;
+font-weight:600;
+animation:riseWish 6s linear forwards;
+}
+@keyframes riseWish{
+0%{transform:translateY(100vh);opacity:0}
+20%{opacity:1}
+100%{transform:translateY(-20vh);opacity:0}
+}
+
+/* VIDEO */
+.video-slide{
+position:fixed;
+inset:0;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+opacity:0;
+pointer-events:none;
+transition:.5s;
+}
+.video-slide.active{
+opacity:1;
+pointer-events:auto;
+}
+.video-slide video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+.video-controls{
+position:absolute;
+top:20px;
+left:20px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="sky"></canvas>
+
+<div class="hero" id="hero">
+<h1>Chúc Mừng 08/03 💐</h1>
+<button class="btn" onclick="startShow()">Bắt Đầu</button>
+</div>
+
+<button class="btn" style="position:fixed;bottom:15px;left:15px;display:none" id="musicBtn" onclick="toggleMusic()">🎵 Nhạc</button>
+<button class="btn" style="position:fixed;bottom:15px;right:15px;display:none" id="videoBtn" onclick="openVideo()">🎬 Video</button>
+
+<audio id="bgMusic" loop>
+<source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="video-slide" id="videoSlide">
+<div class="video-controls">
+<button class="btn" onclick="closeVideo()">⬅ Quay Lại</button>
+</div>
+<video controls>
+<source src="video.mp4" type="video/mp4">
+</video>
+</div>
+
+<script>
+
+/* STAR BACKGROUND */
+const canvas=document.getElementById("sky");
+const ctx=canvas.getContext("2d");
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let stars=[];
+for(let i=0;i<200;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+d:Math.random()*1
+});
+}
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+stars.forEach(s=>{
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+s.y+=s.d;
+if(s.y>canvas.height){
+s.y=0;
+s.x=Math.random()*canvas.width;
+}
+});
+requestAnimationFrame(draw);
+}
+draw();
+
+/* DATA */
+const images=["image1.jpg","image2.jpg","image3.jpg"];
+const wishes=[
+"Luôn xinh đẹp 💖",
+"Luôn hạnh phúc 🌸",
+"Tỏa sáng mỗi ngày ✨",
+"Chúc 8/3 thật rực rỡ 💐"
+];
+
+/* START */
+function startShow(){
+document.getElementById("hero").style.display="none";
+document.getElementById("musicBtn").style.display="block";
+document.getElementById("videoBtn").style.display="block";
+
+setInterval(createImage,2000);
+setInterval(createWish,1500);
+}
+
+/* CREATE IMAGE */
+function createImage(){
+let box=document.createElement("div");
+box.className="float-img";
+box.style.left=Math.random()*80+"vw";
+let img=document.createElement("img");
+img.src=images[Math.floor(Math.random()*images.length)];
+box.appendChild(img);
+document.body.appendChild(box);
+setTimeout(()=>box.remove(),8000);
+}
+
+/* CREATE WISH */
+function createWish(){
+let t=document.createElement("div");
+t.className="wish";
+t.innerHTML=wishes[Math.floor(Math.random()*wishes.length)];
+t.style.left=Math.random()*80+"vw";
+document.body.appendChild(t);
+setTimeout(()=>t.remove(),6000);
+}
+
+/* MUSIC */
+function toggleMusic(){
+let m=document.getElementById("bgMusic");
+if(m.paused)m.play();
+else m.pause();
+}
+
+/* VIDEO */
+function openVideo(){
+document.getElementById("videoSlide").classList.add("active");
+}
+function closeVideo(){
+document.getElementById("videoSlide").classList.remove("active");
+}
+
+</script>
+
+</body>
+</html>
